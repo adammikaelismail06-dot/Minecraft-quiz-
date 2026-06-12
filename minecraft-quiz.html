@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Minecraft Cave Quiz</title>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:#1a1614;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:30px 12px;}
+    .mc-quiz{font-family:'VT323',monospace;background:#0e0c0a;position:relative;overflow:hidden;border-radius:10px;width:100%;max-width:660px;box-shadow:0 0 40px #000;}
+    .cave-bg{position:absolute;inset:0;z-index:0;width:100%;height:100%;}
+    .quiz-content{position:relative;z-index:2;padding:22px 28px 28px;}
+    .mc-title{font-size:30px;color:#f7c948;text-align:center;letter-spacing:2px;margin-bottom:2px;text-shadow:2px 2px #7a6000;display:flex;align-items:center;justify-content:center;gap:10px;}
+    .mc-sub{font-size:15px;color:#b0a080;text-align:center;margin-bottom:18px;}
+    .question-card{background:rgba(0,0,0,0.78);border:2px solid #5a4a2a;border-radius:6px;padding:14px 16px 12px;margin-bottom:12px;}
+    .q-num{font-size:13px;color:#777;margin-bottom:3px;}
+    .q-text{font-size:19px;color:#f0e8c8;margin-bottom:12px;line-height:1.3;}
+    .options{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+    .opt-btn{background:#1e1810;border:1.5px solid #5a4a2a;color:#d4c080;font-family:'VT323',monospace;font-size:17px;padding:8px 10px;border-radius:4px;cursor:pointer;text-align:left;transition:background 0.12s,border-color 0.12s;}
+    .opt-btn:hover:not(:disabled){background:#2e2818;border-color:#a08040;color:#ffe870;}
+    .opt-btn.correct{background:#1a3a10;border-color:#4fc84f;color:#7fff7f;}
+    .opt-btn.wrong{background:#3a1010;border-color:#c84f4f;color:#ff7f7f;}
+    .opt-btn:disabled{cursor:default;}
+    .feedback{font-size:15px;margin-top:8px;min-height:20px;color:#f0e8c8;line-height:1.3;}
+    .progress-bar-wrap{background:#1a1510;border:1.5px solid #5a4a2a;border-radius:4px;height:11px;margin-bottom:14px;overflow:hidden;}
+    .progress-bar-fill{height:100%;background:#f7c948;transition:width 0.4s;border-radius:3px;}
+    .nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;}
+    .next-btn{background:#2a5a10;border:2px solid #4fc84f;color:#7fff7f;font-family:'VT323',monospace;font-size:19px;padding:6px 20px;border-radius:4px;cursor:pointer;display:none;}
+    .next-btn:hover{background:#3a7a20;}
+    .score-text{font-size:15px;color:#b0a080;}
+    .results{text-align:center;padding:14px 0;}
+    .results h2{font-size:32px;color:#f7c948;margin-bottom:6px;text-shadow:2px 2px #7a6000;}
+    .final-score{font-size:58px;color:#7fff7f;}
+    .score-label{font-size:19px;color:#b0a080;margin-bottom:14px;}
+    .result-msg{font-size:21px;color:#f0e8c8;margin-bottom:16px;}
+    .restart-btn{background:#2a5a10;border:2px solid #4fc84f;color:#7fff7f;font-family:'VT323',monospace;font-size:21px;padding:9px 26px;border-radius:4px;cursor:pointer;}
+    .restart-btn:hover{background:#3a7a20;}
+    .hollow-credit{position:absolute;bottom:7px;right:12px;font-family:'VT323',monospace;font-size:11px;color:#3a2a1a;z-index:3;}
+    .f1{animation:flicker 1.8s infinite alternate;}
+    .f2{animation:flicker 2.4s 0.3s infinite alternate;}
+    .f3{animation:flicker 1.5s 0.7s infinite alternate;}
+    .f4{animation:flicker 2.1s 1.1s infinite alternate;}
+    .f5{animation:flicker 1.9s 0.5s infinite alternate;}
+    @keyframes flicker{0%,100%{opacity:1}35%{opacity:0.78}65%{opacity:0.95}80%{opacity:0.70}}
+    @media(max-width:480px){
+      .options{grid-template-columns:1fr;}
+      .quiz-content{padding:16px 14px 20px;}
+      .mc-title{font-size:24px;}
+    }
+  </style>
+</head>
+<body>
+<div class="mc-quiz">
+  <svg class="cave-bg" viewBox="0 0 680 620" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <rect width="680" height="620" fill="#0e0c0a"/>
+    <polygon points="0,0 60,0 35,75 0,60" fill="#1c1714"/>
+    <polygon points="75,0 145,0 115,65 68,50" fill="#181410"/>
+    <polygon points="160,0 235,0 200,80 155,62" fill="#1c1714"/>
+    <polygon points="248,0 300,0 272,55 225,42" fill="#161210"/>
+    <polygon points="318,0 395,0 360,88 310,68" fill="#1c1714"/>
+    <polygon points="415,0 478,0 445,62 400,48" fill="#181410"/>
+    <polygon points="495,0 562,0 528,78 483,60" fill="#1c1714"/>
+    <polygon points="578,0 642,0 608,58 565,44" fill="#161210"/>
+    <polygon points="648,0 680,0 680,62 630,48" fill="#1c1714"/>
+    <polygon points="0,620 58,620 35,545 0,562" fill="#1a1510"/>
+    <polygon points="88,620 158,620 128,538 80,552" fill="#181410"/>
+    <polygon points="222,620 295,620 260,530 208,546" fill="#1c1714"/>
+    <polygon points="370,620 445,620 408,528 358,544" fill="#161210"/>
+    <polygon points="500,620 572,620 535,532 488,548" fill="#1a1510"/>
+    <polygon points="632,620 680,620 680,540 618,556" fill="#181410"/>
+    <rect x="0" y="0" width="22" height="620" fill="#1a1510" opacity="0.6"/>
+    <rect x="658" y="0" width="22" height="620" fill="#1a1510" opacity="0.6"/>
+    <rect x="0" y="0" width="680" height="22" fill="#1a1510" opacity="0.6"/>
+    <rect x="0" y="598" width="680" height="22" fill="#1a1510" opacity="0.6"/>
+    <!-- Left wall stone blocks -->
+    <rect x="28" y="90" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="28" y="104" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="28" y="118" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="28" y="132" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="28" y="146" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="28" y="160" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="28" y="174" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="28" y="188" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="28" y="202" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="28" y="216" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="28" y="230" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="28" y="244" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="28" y="258" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="28" y="272" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="28" y="286" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="28" y="300" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="28" y="314" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="28" y="328" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="28" y="342" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="28" y="356" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="28" y="370" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="28" y="384" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="28" y="398" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="28" y="412" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="28" y="426" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="28" y="440" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="28" y="454" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="28" y="468" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="28" y="482" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="28" y="496" width="14" height="14" fill="#2d2420" rx="1"/>
+    <!-- Right wall stone blocks -->
+    <rect x="638" y="90" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="638" y="104" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="638" y="118" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="638" y="132" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="638" y="146" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="638" y="160" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="638" y="174" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="638" y="188" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="638" y="202" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="638" y="216" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="638" y="230" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="638" y="244" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="638" y="258" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="638" y="272" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="638" y="286" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="638" y="300" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="638" y="314" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="638" y="328" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="638" y="342" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="638" y="356" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="638" y="370" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="638" y="384" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="638" y="398" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="638" y="412" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="638" y="426" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="638" y="440" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="638" y="454" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="638" y="468" width="14" height="14" fill="#2d2420" rx="1"/>
+    <rect x="638" y="482" width="14" height="14" fill="#2a2018" rx="1"/>
+    <rect x="638" y="496" width="14" height="14" fill="#2d2420" rx="1"/>
+    <!-- Left ores scattered -->
+    <rect x="28" y="104" width="14" height="14" fill="#5ba0e0" opacity="0.75" rx="1"/><rect x="28" y="104" width="7" height="7" fill="#aad4f8" opacity="0.6" rx="1"/>
+    <rect x="28" y="188" width="14" height="14" fill="#e04848" opacity="0.8" rx="1"/><rect x="28" y="188" width="7" height="7" fill="#ff8888" opacity="0.6" rx="1"/>
+    <rect x="28" y="258" width="14" height="14" fill="#60dd60" opacity="0.75" rx="1"/><rect x="28" y="258" width="7" height="7" fill="#a0ffb0" opacity="0.55" rx="1"/>
+    <rect x="28" y="314" width="14" height="14" fill="#d4af37" opacity="0.85" rx="1"/><rect x="28" y="314" width="7" height="7" fill="#ffe87a" opacity="0.65" rx="1"/>
+    <rect x="28" y="370" width="14" height="14" fill="#5ba0e0" opacity="0.75" rx="1"/><rect x="28" y="370" width="7" height="7" fill="#aad4f8" opacity="0.6" rx="1"/>
+    <rect x="28" y="412" width="14" height="14" fill="#b47aff" opacity="0.8" rx="1"/><rect x="28" y="412" width="7" height="7" fill="#d8b0ff" opacity="0.6" rx="1"/>
+    <rect x="28" y="454" width="14" height="14" fill="#e04848" opacity="0.8" rx="1"/><rect x="28" y="454" width="7" height="7" fill="#ff8888" opacity="0.6" rx="1"/>
+    <rect x="28" y="496" width="14" height="14" fill="#d4af37" opacity="0.85" rx="1"/><rect x="28" y="496" width="7" height="7" fill="#ffe87a" opacity="0.65" rx="1"/>
+    <!-- Right ores scattered -->
+    <rect x="638" y="118" width="14" height="14" fill="#e04848" opacity="0.8" rx="1"/><rect x="638" y="118" width="7" height="7" fill="#ff8888" opacity="0.6" rx="1"/>
+    <rect x="638" y="174" width="14" height="14" fill="#5ba0e0" opacity="0.75" rx="1"/><rect x="638" y="174" width="7" height="7" fill="#aad4f8" opacity="0.6" rx="1"/>
+    <rect x="638" y="230" width="14" height="14" fill="#60dd60" opacity="0.75" rx="1"/><rect x="638" y="230" width="7" height="7" fill="#a0ffb0" opacity="0.55" rx="1"/>
+    <rect x="638" y="286" width="14" height="14" fill="#b47aff" opacity="0.8" rx="1"/><rect x="638" y="286" width="7" height="7" fill="#d8b0ff" opacity="0.6" rx="1"/>
+    <rect x="638" y="328" width="14" height="14" fill="#d4af37" opacity="0.85" rx="1"/><rect x="638" y="328" width="7" height="7" fill="#ffe87a" opacity="0.65" rx="1"/>
+    <rect x="638" y="384" width="14" height="14" fill="#5ba0e0" opacity="0.75" rx="1"/><rect x="638" y="384" width="7" height="7" fill="#aad4f8" opacity="0.6" rx="1"/>
+    <rect x="638" y="440" width="14" height="14" fill="#e04848" opacity="0.8" rx="1"/><rect x="638" y="440" width="7" height="7" fill="#ff8888" opacity="0.6" rx="1"/>
+    <rect x="638" y="482" width="14" height="14" fill="#60dd60" opacity="0.75" rx="1"/><rect x="638" y="482" width="7" height="7" fill="#a0ffb0" opacity="0.55" rx="1"/>
+    <!-- Scattered torches -->
+    <g class="f1">
+      <rect x="55" y="115" width="6" height="18" fill="#7a5020" rx="1"/>
+      <polygon points="58,98 52,117 64,117" fill="#f7a020"/>
+      <polygon points="58,91 54,110 62,110" fill="#ffdd00"/>
+      <ellipse cx="58" cy="110" rx="9" ry="6" fill="#f77010" opacity="0.2"/>
+      <ellipse cx="58" cy="121" rx="20" ry="11" fill="#f7a020" opacity="0.10"/>
+      <ellipse cx="58" cy="138" rx="32" ry="20" fill="#c87010" opacity="0.06"/>
+    </g>
+    <g class="f2">
+      <rect x="55" y="300" width="6" height="18" fill="#7a5020" rx="1"/>
+      <polygon points="58,283 52,302 64,302" fill="#f7a020"/>
+      <polygon points="58,276 54,295 62,295" fill="#ffdd00"/>
+      <ellipse cx="58" cy="295" rx="9" ry="6" fill="#f77010" opacity="0.2"/>
+      <ellipse cx="58" cy="306" rx="20" ry="11" fill="#f7a020" opacity="0.10"/>
+      <ellipse cx="58" cy="323" rx="32" ry="20" fill="#c87010" opacity="0.06"/>
+    </g>
+    <g class="f3">
+      <rect x="55" y="475" width="6" height="18" fill="#7a5020" rx="1"/>
+      <polygon points="58,458 52,477 64,477" fill="#f7a020"/>
+      <polygon points="58,451 54,470 62,470" fill="#ffdd00"/>
+      <ellipse cx="58" cy="470" rx="9" ry="6" fill="#f77010" opacity="0.2"/>
+      <ellipse cx="58" cy="481" rx="20" ry="11" fill="#f7a020" opacity="0.10"/>
+    </g>
+    <g class="f4">
+      <rect x="617" y="158" width="6" height="18" fill="#7a5020" rx="1"/>
+      <polygon points="620,141 614,160 626,160" fill="#f7a020"/>
+      <polygon points="620,134 616,153 624,153" fill="#ffdd00"/>
+      <ellipse cx="620" cy="153" rx="9" ry="6" fill="#f77010" opacity="0.2"/>
+      <ellipse cx="620" cy="164" rx="20" ry="11" fill="#f7a020" opacity="0.10"/>
+      <ellipse cx="620" cy="181" rx="32" ry="20" fill="#c87010" opacity="0.06"/>
+    </g>
+    <g class="f5">
+      <rect x="617" y="378" width="6" height="18" fill="#7a5020" rx="1"/>
+      <polygon points="620,361 614,380 626,380" fill="#f7a020"/>
+      <polygon points="620,354 616,373 624,373" fill="#ffdd00"/>
+      <ellipse cx="620" cy="373" rx="9" ry="6" fill="#f77010" opacity="0.2"/>
+      <ellipse cx="620" cy="384" rx="20" ry="11" fill="#f7a020" opacity="0.10"/>
+      <ellipse cx="620" cy="401" rx="32" ry="20" fill="#c87010" opacity="0.06"/>
+    </g>
+    <g class="f2">
+      <rect x="333" y="44" width="6" height="18" fill="#7a5020" rx="1"/>
+      <polygon points="336,27 330,46 342,46" fill="#f7a020"/>
+      <polygon points="336,20 332,39 340,39" fill="#ffdd00"/>
+      <ellipse cx="336" cy="39" rx="9" ry="6" fill="#f77010" opacity="0.18"/>
+      <ellipse cx="336" cy="50" rx="20" ry="11" fill="#f7a020" opacity="0.09"/>
+    </g>
+  </svg>
+
+  <div class="quiz-content">
+    <div class="mc-title">
+      <!-- Hollow Knight pixel sprite -->
+      <svg width="34" height="40" viewBox="0 0 36 42" style="flex-shrink:0;margin-top:-2px">
+        <rect x="6" y="30" width="8" height="12" fill="#1a1a1a"/><rect x="22" y="30" width="8" height="12" fill="#1a1a1a"/>
+        <rect x="6" y="30" width="8" height="4" fill="#2a2a2a"/><rect x="22" y="30" width="8" height="4" fill="#2a2a2a"/>
+        <rect x="2" y="14" width="14" height="18" fill="#1a1a1a"/><rect x="20" y="14" width="14" height="18" fill="#1a1a1a"/>
+        <rect x="2" y="14" width="14" height="5" fill="#333"/><rect x="20" y="14" width="14" height="5" fill="#333"/>
+        <rect x="4" y="4" width="28" height="14" fill="#222"/><rect x="4" y="4" width="28" height="5" fill="#2e2e2e"/>
+        <rect x="10" y="8" width="5" height="5" fill="#88aaff" opacity="0.9"/><rect x="21" y="8" width="5" height="5" fill="#88aaff" opacity="0.9"/>
+        <rect x="0" y="18" width="6" height="10" fill="#1a1a1a"/><rect x="30" y="18" width="6" height="10" fill="#1a1a1a"/>
+        <rect x="13" y="22" width="10" height="6" fill="#1a1a1a"/>
+        <polygon points="18,0 14,4 22,4" fill="#e8d060"/><rect x="16" y="0" width="4" height="4" fill="#e8d060"/>
+      </svg>
+      Minecraft Quiz
+      <svg width="34" height="40" viewBox="0 0 36 42" style="flex-shrink:0;margin-top:-2px;transform:scaleX(-1)">
+        <rect x="6" y="30" width="8" height="12" fill="#1a1a1a"/><rect x="22" y="30" width="8" height="12" fill="#1a1a1a"/>
+        <rect x="6" y="30" width="8" height="4" fill="#2a2a2a"/><rect x="22" y="30" width="8" height="4" fill="#2a2a2a"/>
+        <rect x="2" y="14" width="14" height="18" fill="#1a1a1a"/><rect x="20" y="14" width="14" height="18" fill="#1a1a1a"/>
+        <rect x="2" y="14" width="14" height="5" fill="#333"/><rect x="20" y="14" width="14" height="5" fill="#333"/>
+        <rect x="4" y="4" width="28" height="14" fill="#222"/><rect x="4" y="4" width="28" height="5" fill="#2e2e2e"/>
+        <rect x="10" y="8" width="5" height="5" fill="#88aaff" opacity="0.9"/><rect x="21" y="8" width="5" height="5" fill="#88aaff" opacity="0.9"/>
+        <rect x="0" y="18" width="6" height="10" fill="#1a1a1a"/><rect x="30" y="18" width="6" height="10" fill="#1a1a1a"/>
+        <rect x="13" y="22" width="10" height="6" fill="#1a1a1a"/>
+        <polygon points="18,0 14,4 22,4" fill="#e8d060"/><rect x="16" y="0" width="4" height="4" fill="#e8d060"/>
+      </svg>
+    </div>
+    <div class="mc-sub">How well do you know the game?</div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-bar" style="width:0%"></div></div>
+    <div id="quiz-area"></div>
+  </div>
+  <div class="hollow-credit">the knight watches from the darkness</div>
+</div>
+
+<script>
+const questions = [
+  { q: "What is the rarest ore in vanilla Minecraft?", opts: ["Diamond", "Ancient Debris", "Emerald", "Amethyst"], ans: 1, exp: "Ancient Debris is the rarest — found deep in the Nether!" },
+  { q: "How many blocks tall is a Creeper?", opts: ["1.5", "1.7", "1.8", "2.0"], ans: 2, exp: "Creepers are exactly 1.8 blocks tall." },
+  { q: "Which biome do Mooshrooms spawn in?", opts: ["Swamp", "Mushroom Fields", "Dark Forest", "Jungle"], ans: 1, exp: "Mooshrooms only spawn on Mushroom Field islands!" },
+  { q: "What do you feed a fox to breed it?", opts: ["Carrots", "Sweet Berries", "Seeds", "Apples"], ans: 1, exp: "Sweet Berries are the key to fox hearts." },
+  { q: "What light level does a torch emit?", opts: ["10", "12", "14", "16"], ans: 2, exp: "Torches emit light level 14." },
+  { q: "What is the max level of Efficiency enchantment?", opts: ["IV", "V", "III", "VI"], ans: 1, exp: "Efficiency maxes out at level V." },
+  { q: "Which mob drops Ender Pearls?", opts: ["Shulker", "Endermite", "Enderman", "Blaze"], ans: 2, exp: "Endermen drop Ender Pearls when defeated." },
+  { q: "What is Minecraft's final boss?", opts: ["Ender Dragon", "Wither", "Elder Guardian", "Ravager"], ans: 0, exp: "The Ender Dragon is the final boss!" },
+  { q: "What block do you need for a Nether Portal?", opts: ["Obsidian", "Crying Obsidian", "Blackstone", "Basalt"], ans: 0, exp: "Obsidian frames are required for Nether Portals." },
+  { q: "How many bookshelves give max enchanting table power?", opts: ["10", "12", "15", "30"], ans: 3, exp: "You need 15 bookshelves placed around the table." },
+  { q: "What Y-level does Ancient Debris peak at?", opts: ["Y=8", "Y=15", "Y=22", "Y=30"], ans: 1, exp: "Ancient Debris peaks at Y=15 in the Nether." },
+  { q: "Which enchantment is mutually exclusive with Protection?", opts: ["Thorns", "Feather Falling", "Blast Protection", "Mending"], ans: 2, exp: "Blast/Fire/Projectile Protection are all exclusive with Protection." },
+  { q: "What does a Wither need to be summoned?", opts: ["2 Soul Sand", "3 Soul Sand + 3 Skulls", "4 Obsidian", "3 Bones + 2 Sand"], ans: 1, exp: "3 Soul Sand in a T-shape + 3 Wither Skeleton skulls." },
+  { q: "What is the drop chance of a Wither Skeleton skull?", opts: ["2.5%", "5%", "10%", "1%"], ans: 0, exp: "Wither Skeleton skulls have a base 2.5% drop rate." },
+  { q: "Which mob is immune to fire AND fall damage?", opts: ["Blaze", "Magma Cube", "Ghast", "Strider"], ans: 1, exp: "Magma Cubes are immune to both fire and fall damage." },
+  { q: "How tall can Bamboo grow naturally?", opts: ["12", "14", "16", "20"], ans: 2, exp: "Bamboo can grow up to 16 blocks tall." },
+  { q: "Which music disc drops when a Skeleton kills a Creeper?", opts: ["13", "Cat", "11", "Chirp"], ans: 1, exp: "The 'Cat' disc only drops when a Skeleton kills a Creeper." },
+  { q: "What potion needs Phantom Membrane to brew?", opts: ["Invisibility", "Slow Falling", "Night Vision", "Leaping"], ans: 1, exp: "Phantom Membrane brews the Potion of Slow Falling." },
+  { q: "How many pages can a Book and Quill hold?", opts: ["50", "100", "200", "80"], ans: 1, exp: "A Book and Quill holds up to 100 pages." },
+  { q: "How tall is the Nether (playable space in blocks)?", opts: ["128", "256", "512", "384"], ans: 0, exp: "The Nether is 128 blocks tall — bedrock ceiling at Y=127." },
+];
+
+let current = 0, score = 0, answered = false;
+
+function renderQuestion() {
+  answered = false;
+  const q = questions[current];
+  document.getElementById('progress-bar').style.width = (current / questions.length * 100) + '%';
+  document.getElementById('quiz-area').innerHTML = `
+    <div class="question-card">
+      <div class="q-num">Question ${current + 1} of ${questions.length}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">
+        ${q.opts.map((o, i) => `<button class="opt-btn" onclick="answer(${i})">${String.fromCharCode(65+i)}) ${o}</button>`).join('')}
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    <div class="nav-row">
+      <div class="score-text">Score: ${score} / ${questions.length}</div>
+      <button class="next-btn" id="next-btn" onclick="nextQuestion()">${current < questions.length - 1 ? 'Next ▶' : 'See Results ▶'}</button>
+    </div>`;
+}
+
+function answer(i) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+  document.querySelectorAll('.opt-btn')[q.ans].classList.add('correct');
+  if (i !== q.ans) document.querySelectorAll('.opt-btn')[i].classList.add('wrong');
+  else score++;
+  document.getElementById('feedback').textContent = (i === q.ans ? '✔ ' : '✘ ') + q.exp;
+  document.getElementById('next-btn').style.display = 'inline-block';
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) { renderResults(); return; }
+  renderQuestion();
+}
+
+function renderResults() {
+  document.getElementById('progress-bar').style.width = '100%';
+  const pct = score / questions.length;
+  const msg = pct === 1 ? "Literally a Minecraft wiki." : pct >= 0.8 ? "Diamond tier knowledge!" : pct >= 0.6 ? "Iron rank — keep mining!" : pct >= 0.4 ? "Stone pickaxe energy." : "Back to tutorial island.";
+  document.getElementById('quiz-area').innerHTML = `
+    <div class="results">
+      <h2>Quiz Complete!</h2>
+      <div class="final-score">${score}/${questions.length}</div>
+      <div class="score-label">${Math.round(pct * 100)}% correct</div>
+      <div class="result-msg">${msg}</div>
+      <button class="restart-btn" onclick="restart()">&#x27F3; Play Again</button>
+    </div>`;
+}
+
+function restart() { current = 0; score = 0; renderQuestion(); }
+renderQuestion();
+</script>
+</body>
+</html>
